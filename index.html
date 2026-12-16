@@ -71,6 +71,9 @@
 
     html, body { margin: 0; padding: 0; }
 
+    /* Stop iOS from auto-enlarging text (it distorts the ASCII portrait) */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
     body {
       min-height: 100vh;
       min-height: 100dvh;
@@ -127,7 +130,16 @@
       white-space: pre;
       color: var(--fg);
       user-select: none;
+      font-variant-ligatures: none;
+      font-kerning: none;
     }
+
+    /* With JS the art is drawn on a canvas at full screen resolution, so every
+       character sits at an exact position (no font rounding, no scaling blur). */
+    .portrait-frame { margin: 0; }
+    .portrait-canvas { display: block; }
+    .portrait-frame.drawn { margin: 1.5vh 0; }
+    .portrait-frame.drawn .portrait { display: none; }
 
     .foot {
       width: 100%;
@@ -261,6 +273,7 @@
     <h1 class="sr-only">Daniel Lanner</h1>
 
     <section class="hero">
+      <div class="portrait-frame">
       <pre class="portrait" role="img" aria-label="ASCII art portrait of Daniel Lanner: a man with short hair and a full beard.">
                                                     =****=
                                              +#@@@@@@@@@@@@@%#*=
@@ -359,6 +372,7 @@
 ::::::.::::::::::::.:::::::::::::                   ..::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 :::::.......:::..............:..::.                  ........................:::::::::::::::::::::::::::::::::
 ....................................                   .......................................................</pre>
+      </div>
     </section>
 
     <footer class="foot">
@@ -380,6 +394,74 @@
   </main>
 
   <script>
+    // ── ASCII portrait ───────────────────────────────────────────────────────
+    // Draw the art from the <pre> onto a canvas. Each character gets a cell
+    // 0.6x as wide as it is tall (the ratio the art was made for), sized to fit
+    // the screen and rendered at device resolution.
+
+    const portrait = document.querySelector('.portrait');
+    const frame = portrait.parentElement;
+    const ART = portrait.textContent.split('\n');
+    const ROWS = ART.length;
+    const COLS = Math.max(...ART.map((line) => line.length));
+    const CELL_ASPECT = 0.6;
+    const MAX_CELL_W = 6; // cap: at most ~10px tall characters
+    const canvas = document.createElement('canvas');
+    canvas.className = 'portrait-canvas';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', portrait.getAttribute('aria-label'));
+    let lastSize = '';
+
+    function drawPortrait(force) {
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // Ignore small height changes (mobile toolbars showing/hiding on scroll)
+      const size = vw + 'x' + Math.round(vh / 120);
+      if (!force && size === lastSize) return;
+      lastSize = size;
+
+      const pagePad = Math.min(32, Math.max(20, vw * 0.04));
+      const availW = vw - 2 * pagePad;
+      const availH = vh * (vw < 640 ? 0.58 : 0.46);
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const fitW = Math.min(availW / COLS, (availH / ROWS) * CELL_ASPECT, MAX_CELL_W);
+      // Snap the row height to whole device pixels so every row is drawn the same
+      // way (fractional row heights cause faint horizontal banding).
+      const cellH = Math.max(1, Math.floor((fitW / CELL_ASPECT) * dpr)) / dpr;
+      const cellW = cellH * CELL_ASPECT;
+      const width = cellW * COLS;
+      const height = cellH * ROWS;
+
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = getComputedStyle(portrait).color;
+      ctx.font = cellH + 'px ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let row = 0; row < ROWS; row++) {
+        const line = ART[row];
+        const y = row * cellH + cellH / 2;
+        for (let col = 0; col < line.length; col++) {
+          const ch = line[col];
+          if (ch !== ' ') ctx.fillText(ch, col * cellW + cellW / 2, y);
+        }
+      }
+
+      if (!canvas.isConnected) frame.appendChild(canvas);
+      frame.classList.add('drawn');
+    }
+
+    drawPortrait(true);
+    window.addEventListener('resize', () => drawPortrait(false));
+    if (document.fonts) document.fonts.ready.then(() => drawPortrait(true));
+
     // ── Random pastel hover for body links ───────────────────────────────────
 
     function randomPastel() {
