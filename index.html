@@ -10,7 +10,8 @@
   <meta name="keywords" content="Daniel Lanner, VFX, AAA, Gaming, Pipelines, DAM, USD, Version Control, Digital Assets, Engineering, Collaboration, Snowtrack, P4 One, Perforce">
   <meta name="author" content="Daniel Lanner">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f0ede8">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://www.daniellanner.io/">
 
   <!-- Icons -->
@@ -58,208 +59,144 @@
   }
   </script>
 
-<style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #07070e;
-      font-family: system-ui, sans-serif;
-      color: #fff;
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --cols: 110;   /* ASCII portrait width in characters */
+      --rows: 97;    /* ASCII portrait height in lines */
     }
 
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--fg);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ── Grid layout ─────────────────────────────────────────────────────── */
+    a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    a:hover { opacity: 0.6; }
+    a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
 
-    .layout {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-    }
-
-    .panel {
-      padding: clamp(1.5rem, 3.5vw, 3rem);
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: space-between;
+      padding: clamp(20px, 4vw, 32px);
     }
 
-    /* Left panel — light theme */
-    .panel-left {
-      justify-content: flex-start;
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .hero {
+      display: flex;
       align-items: center;
-      grid-row: 1 / 3;
-      background: #f0ede8;
-      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      justify-content: center;
+      flex: 1 1 auto;
+      padding: 3vh 0;
     }
 
-    .left-content {
+    /* Portrait: sized so all columns fit the width and all lines fit ~60% of the height */
+    .portrait {
+      margin: 0;
+      padding: 2em 3em;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: min(
+        calc((100vw - 2 * clamp(20px, 4vw, 32px)) / (var(--cols) * 0.6 + 6)),
+        calc(46vh / var(--rows)),
+        10px
+      );
+      font-size: min(
+        calc((100vw - 2 * clamp(20px, 4vw, 32px)) / (var(--cols) * 0.6 + 6)),
+        calc(46dvh / var(--rows)),
+        10px
+      );
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: pre;
+      color: var(--fg);
+      user-select: none;
+    }
+
+    .foot {
       width: 100%;
-      max-width: 28rem;
-      flex: 1;
+      max-width: 60ch;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
+      gap: 1em;
+      font-size: clamp(1.0625rem, 1.2vw, 1.125rem);
     }
 
-    .identity {
-      flex: 1;
+    .foot p {
+      margin: 0;
+      text-align: left;
+      font-size: inherit;
+      font-family: ui-serif, "New York", Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      line-height: 1.5;
+      font-weight: 400;
+      color: #3a3a3a;
+    }
+
+    .foot p a,
+    .foot p em { font-style: italic; }
+
+    .links {
+      margin-top: clamp(12px, 2vh, 24px);
+      padding-top: clamp(16px, 2.5vh, 24px);
+      border-top: 1px solid #e6e6e6;
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       justify-content: center;
+      align-items: center;
+      gap: 0.5rem 0.9rem;
+      font-size: 0.9375rem;
     }
 
-    /* Light-theme color overrides for left panel */
-    .panel-left .name { color: #0a0a12; }
-
-    .panel-left .bio { color: rgba(10, 10, 18, 0.5); }
-    .panel-left .bio a { color: inherit; }
-    .panel-left .bio a:hover { color: #b87040; }
-
-    .panel-left .email { color: rgba(10, 10, 18, 0.4); }
-    .panel-left .copy-wrap:hover .email { color: #b87040; }
-
-    .panel-left .copy-hint {
-      background: rgba(0, 0, 0, 0.04);
-      border-color: rgba(0, 0, 0, 0.1);
-      color: rgba(10, 10, 18, 0.5);
+    .links .sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.25;
     }
 
-    .panel-left .socials a { color: rgba(10, 10, 18, 0.3); }
-    .panel-left .socials a:hover { color: #b87040; }
-
-    /* Right panels — transparent on hover, canvas shows through */
-    .panel-rt {
-      justify-content: center;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      border-left: 1px solid transparent;
-      background: #f0ede8;
-      transition: background-color 0.5s ease, border-left-color 0.3s ease;
-      position: relative;
-      overflow: hidden;
+    .links a,
+    .links button {
+      opacity: 0.65;
+      text-decoration: none;
     }
 
-    .panel-rb {
-      justify-content: center;
-      background: #f0ede8;
-      border-left: 1px solid transparent;
-      transition: background-color 0.5s ease, border-left-color 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .panel-rt:hover,
-    .panel-rb:hover {
-      background-color: rgba(7, 7, 14, 0);
-      border-left-color: #d4956a;
+    .links button {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
       cursor: pointer;
     }
 
-    .panel-rt:hover .card-link,
-    .panel-rb:hover .card-link {
-      color: #d4956a;
-    }
+    .links a:hover,
+    .links a:focus-visible,
+    .links button:hover,
+    .links button:focus-visible { opacity: 1; }
 
-    .panel-rt::before,
-    .panel-rb::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at center left, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.85) 40%, rgba(0, 0, 0, 0.55) 62%, rgba(0, 0, 0, 0.15) 76%, transparent 86%);
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      pointer-events: none;
-    }
+    .links button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
 
-    .panel-rt:hover::before,
-    .panel-rb:hover::before {
-      opacity: 1;
-    }
-
-    .panel-rt > *,
-    .panel-rb > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* ── Mobile ──────────────────────────────────────────────────────────── */
-
-    @media (max-width: 768px) {
-      html, body {
-        overflow: auto;
-        height: auto;
-      }
-
-      .layout {
-        position: relative;
-        inset: auto;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        min-height: 100dvh;
-      }
-
-      .panel-left {
-        grid-row: auto;
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        min-height: 60dvh;
-      }
-
-      .panel-rt {
-        min-height: 50dvh;
-      }
-
-      .panel-rb {
-        min-height: 50dvh;
-      }
-    }
-
-    /* ── Typography ──────────────────────────────────────────────────────── */
-
-    .name {
-      font-size: clamp(2rem, 3.5vw, 3.75rem);
-      font-weight: 200;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-    }
-
-    .bio {
-      font-size: clamp(0.8rem, 1vw, 0.95rem);
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.45);
-      line-height: 1.75;
-      max-width: 44ch;
-    }
-
-    .bio a {
-      color: inherit;
-      text-decoration: none;
-      font-style: italic;
-      transition: color 0.2s;
-    }
-
-    .bio a:hover { color: #d4956a; }
-
-    .contact {
-      padding-top: 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
+    /* Email: click to copy, hint pill above (same interaction as the previous site) */
+    .links .copy-wrap { opacity: 1; }
 
     .copy-wrap {
       position: relative;
@@ -272,10 +209,12 @@
     .copy-hint {
       position: absolute;
       bottom: calc(100% + 6px);
-      left: 0;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.5);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      color: rgba(10, 10, 18, 0.5);
       font-size: 0.68rem;
       font-weight: 300;
       padding: 0.2rem 0.65rem;
@@ -286,360 +225,183 @@
       transition: opacity 0.15s;
     }
 
-    .copy-wrap:hover .copy-hint { opacity: 1; }
+    .copy-wrap:hover .copy-hint,
+    .copy-wrap:focus-visible .copy-hint,
     .copy-wrap.copied .copy-hint { opacity: 1; }
 
-    .email {
-      font-size: 0.8rem;
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.35);
-      transition: color 0.2s;
+    .copy-wrap .email {
+      opacity: 0.65;
+      transition: opacity 0.2s;
     }
 
-    .copy-wrap:hover .email { color: rgba(255, 255, 255, 0.75); }
+    .copy-wrap:hover .email,
+    .copy-wrap:focus-visible .email { opacity: 1; }
 
-    .socials {
-      display: flex;
-      gap: 1.25rem;
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
     }
-
-    .socials a {
-      color: rgba(255, 255, 255, 0.3);
-      transition: color 0.2s;
-    }
-
-    .socials a:hover { color: rgba(255, 255, 255, 0.8); }
-    .socials svg { width: 0.85rem; height: 0.85rem; display: block; }
-
-    /* ── Right card content ──────────────────────────────────────────────── */
-
-    .card-label {
-      font-size: 0.65rem;
-      font-weight: 400;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #b87040;
-      margin-bottom: 0.75rem;
-      transition: color 0.5s ease;
-    }
-
-    .card-title {
-      font-size: clamp(1.5rem, 2.5vw, 2.75rem);
-      font-weight: 200;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-      color: #0a0a12;
-      transition: color 0.5s ease;
-    }
-
-    .card-title-sub {
-      font-size: 0.45em;
-      font-weight: 300;
-      color: rgba(10, 10, 18, 0.35);
-      letter-spacing: 0.01em;
-      vertical-align: baseline;
-      transition: color 0.5s ease;
-    }
-
-    .card-desc {
-      font-size: clamp(0.75rem, 0.95vw, 0.875rem);
-      font-weight: 300;
-      color: rgba(10, 10, 18, 0.5);
-      line-height: 1.75;
-      max-width: 42ch;
-      margin-bottom: 1.5rem;
-      transition: color 0.5s ease;
-    }
-
-    .card-link {
-      font-size: 0.75rem;
-      font-weight: 300;
-      color: rgba(10, 10, 18, 0.3);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      transition: color 0.2s;
-    }
-
-    .card-link:hover { color: #b87040; }
-
-    /* On hover the canvas shows through (dark), so flip text to light */
-    .panel-rt:hover .card-label,
-    .panel-rb:hover .card-label { color: #d4956a; }
-
-    .panel-rt:hover .card-title,
-    .panel-rb:hover .card-title { color: rgba(255, 255, 255, 0.9); }
-
-    .panel-rt:hover .card-title-sub,
-    .panel-rb:hover .card-title-sub { color: rgba(255, 255, 255, 0.35); }
-
-    .panel-rt:hover .card-desc,
-    .panel-rb:hover .card-desc { color: rgba(255, 255, 255, 0.45); }
-
-    .panel-rt:hover .card-link,
-    .panel-rb:hover .card-link { color: #d4956a; }
-
   </style>
 </head>
 <body>
-  <canvas id="canvas"></canvas>
+  <main class="page">
+    <h1 class="sr-only">Daniel Lanner</h1>
 
-  <div class="layout">
+    <section class="hero">
+      <pre class="portrait" role="img" aria-label="ASCII art portrait of Daniel Lanner: a man with short hair and a full beard.">
+                                                    =****=
+                                             +#@@@@@@@@@@@@@%#*=
+                                         =#%%@@@@@@@%@@@@@@@@@@@@@%#*==
+                                     =#@@@@#%@@@%@%%@@@@@@@@@@@@@@@@@@@%%%*
+                                  =*%@%#*++#@@*+@@%@@@@@@@@@@@@@@@@@@@@@@@@#=
+                                **+#**=*=:#*##*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#=
+                              +#+=#+##%#=%%%####*##@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%
+                            -*#*+%%%@@%+%%*%=-*%%#%@@%%@@@@%%@%%%%@@%@@@@@@@@@@@@@*
+                           =#%##@%%%%@####%**%%@@@@@%%%%##%%@%%#%@%%@@@@@@@@@@@@@@@%
+                         -#%@%%@@%%%+**##%%%%%%%#%%@@%@%#@@%@%%%@@%@@@@@@@@@@@@@@@@@#
+                        =@@@@%@@%*+-.--***%%###%##%%#%%%%@%%%@@@@@@@@@@@@@@@@@@@@@@@@*
+                        #@@@%%@#=:...:-=--*++++*+-=+===++*##%%@@@@@@@@@@@@@@@@@@@@@@@#
+                       :@@@@@%+:......:.----:::::.:::::::--==+*#%@@@@@@@@@@@@@@@@@@@@%
+                       *@@@%+-..........:...........:::.:::--=+++*#%%@@@@@@@@@@@@@@@@@
+                      -@@%#=:...........................:::--:-==+*#%%@@@@@@@@@@@@@@@@%
+                      #@@*..:.... . ....  .  . ..........:::---:-==*#%%%@@@@@@@@@@@@@@@+
+                     .@%= ......              .............::-==-:-+#%%%%@@@@@@@@@@@@@@@
+                     %@= ........             ............::--:-::=+#%%%%%@@@@@@@@@@@@@@*
+                    +@+..... ..              .............:-=-:::-++###%%%@@@@@@@@@@@@@@@
+                    @#: ...  .                ..........:::---.::==+**##%%@@@@@@@@@@@@@@@+
+                   *%-:...   .                .........::::::::---=+**##%%@@@@@@@@@@%@@@@@
+                   %=:...                    ..........:-:..:--===+**##%%%@@@@@@@@@@%%@@@@-
+                  *+..                       ..........::...:--====+**#%@@@@@@@@@@@@%%@@@@#
+                  *:... ..                   .  ...........::::--==+##%%@@@@@@@@@@@@%%%@@@@
+                 =+.:.....                  ..  ...........:::--+++*#%%%%%@@@@@@@@@@%%%@@%@=
+                 =- ......                 ... ............::-=++*##*%%%@@@@@@%@@@@@%%%%%%%*
+                 -........                  ............::::----=+=++*%%@@@@@%@@@@@@%%%%%%%#
+                 :....                      ........::::...::::--=+++#%%@@@@@@@@@@@@%%%%%%%%*
+                .:.                          .............::::---=+++#%%@@@@@@@@@@@@%%#%%%%#*
+                ::.                          .........:.::-::::::+***#@@@@@@@@@@@@@%%%##%%%#*
+                -:.    ..                    .........:::::::::::+*#%%@@@@@@@@@@@@@%%###%%##+
+               .-..    ..                     .......:::::::::---*%%%@@@@@@@@@@@@@@%%%%#####+
+               :-..    .                    . .......:::::::::=+*#%%@@@%%@@@@@@@@@@%%%%####*+
+               -::.    ..                    ........:::::::.:*#%#######%@%##%@%@@@@%%#####*+
+               -:.. ..  ..          ..      .......::::::::::=#%%**###%%@@%#%##%%@@%%#####**+
+              .-.:. .......                 ..:::.::::::.::::+*%##*#%%%%%@@%%%%@@@@@%#####**+
+              .:..  ........::. .::--:..:....:::::-::..:::::-+#%%@@@@@@@@@@@@@@@@@@@%#*###***
+              ::.. ........:------==+*#***++++==++=: ..::::-+#%%@@@@@@@@@@@@%@@@@@@@%%*###**+
+              ::.. ......:--::::..:--=**+**###***#+. ...:--+%%%@@@@@@@@@%@#*##%@%%####*****#*
+              ::.. ..  ..:..       ..::-=+++*****+=   ...:=%%@@@@@@@@@@@@@%%%%%%%#***#**##***
+          .. +.... ..   ..  .   -+###%@@@@@%%##*#+      .:+%%@@@@@@@@@@@@@@@@@@@%%*+****##***   =+
+           ..+=...        .. -*%@@#@*%@@@@#%@%%#%%.     .:+%%@@@@@@@@@@@@@@@@@@@@@%*+*####**%*#@@@*
+        :+-  :: ..         .=#**+. =@@@@@%#*%%@%*+      ..=%%@@@@@@@@@@@@@@@@@%@%@@#+#%####*%@@@%##:
+        *%#:... ..         .:   .--.-***++++=**=        .::#%@@@@@@@@@@***++++#=+@@%%%%%##**%%%*%@%
+        +%:  :. ... .          .. .-::-=+++**#-.       ..::*%@@@@@@@@@% .-+*%#**@@@@@@%%##**%#=*@@#
+        =%:  ::.....               .:-==+*==-.:.       ...:+%%@@@@@@@@@@%#%%%%@@@@@@@@%%#****##*@@+
+        :%=    .:....               ...:.. ....         ..:*%%@@@@@@@@@@@* :=+#%@@@@@%%%#****%#+@@
+         #= ..:=-...                  ....:..           ..:+@%%@@@@@@@@@@@+.-+*#%%%@@%%%#*+#@%#+@#
+         =: :-+*# ...                .......            ..:+@%%@@@@@@@@@@@@%:-+=*#%%@%%#**+@@@@#%-
+         :. -=++* ....             ...... .           .....-%@%%@@@@@@@@@@@@% .=+#%@%%#**++@@@@%=
+         ...-++#-:....            .........           .....:#@%%@@@@@@@@@@@@@%.=+#%%%##**+*%@@@%.
+          ..==+*.-....             ........          ......-#@%%@@@@@@@@@@@@@@%++%%%%##*+**@@@@+
+          . :=+= -.....            .........  .  .     ...::*%@%%@@@@@@@@@@@@@@@%%%%##**+#%@@@%=
+           . :-=.-.......            ........:.         .:::+%####@@@@@@@@@@@@@@@@%##***+%@@@%#-
+           .. .-.=-.....              ....::-:         .:---##**#*%@@@@@@@@@@@@@@%%##****@@%#%*
+            ::   :=...              ...:.:---:   ....:.:-=+###%%%*@@@@@@@@@@@@@@%%###**+#@#*@%
+             .   .-...              ...::-=-::. .+%@%#= *#%#%@@@%@@@@@@@@@@@@@@@%%###**+%@*@@-
+             ..  ::-:               ..::--:...:..:+=    +%%%@@@@@@@@@@@@@@@@@@@%%##*****%%%@@:
+             .   :-:-.              ..:::.......::-::..:=+%%@@@@@@@@@@@@@@@@@@%%%#*****%#@%%%
+             ...:==.=.            ....:.  .. .::=*%**:******#*%%@@@@@@@@@@@@@@%%##***#*%%@@%=
+              .:-=::=.          ....:. ..::--:-=*###%#%%##%*%#%@%@@@@@@@@@@@@%%%#**###%#@%%+
+                  :=:-..    ...... ....:-:=****#%%%#%%%@@*=#%@@@@@@@@@@@@@@@%%%##*#%%%%%#
+                  .::-...  .......:::===+*##%@###%@###%%@@#+@@@@@@@@@@@@@@@@%%%%##%%%%%@*
+                   :=- ::..  ....:=-++**##%#@%###@%%*#@#@@@%@@@@@@@@@@@@@@@@%%%%%@@%%%%@+
+                   --+-==:..-....-+*##%%#%####%%##@%#%%@@%%%@%@@@@@@@@@@@@@@@%%%%@@@%@%%
+                   .=*---=--::...:*%%@%@%*#%%%#%#%##@%@@@%@#@@@@@@@@@@@@@@@@@@%%@@@@@%@#
+                    ===:+*+*--: :.*%%%@@#%@%%@%%@@%%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@+
+                  -%*+==****+-*=--*%@@@@%%%#-*+=*= :#%#*#%@@@@@@@@@@@@@@@@@@@@@@@@@@@@%
+               =*%@@=#*+++#**+*-=*%%@%#%##.        .:.::-=*%@@@@@@@@@@@@@@@@@@@@@@@@@@@%*=
+            +%@@@@%@:=#*++%%#***###@@%##*..:..::. ......:=+*%@@%@@@@@@@@@@@@@@@@@@@@@@@@@@@@%#+
+        =#@@@@@@%%%@: ##**#%+%%#%%%%%%#+=:::--=+++%*%@%%%%%#%%%#%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%*
+     =#@@@@@@@%%@@%@- :%*+%#*#%%#%@##@#**+==:=+**%#%@@@@@%%%*@%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#=
+  =*%@@@@@@@@%%@@%%@:  +#*%#%#+@%%@#@%*#*#+*++#%@@%@@@@@@@@@#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%+
+*#%@@@@@@@@%@@@@#%%@:   +##@#%*%%%@%@#@%#%##%*#%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%=
+%@@@@@@@@@%%@@@#%%%%  .  -#@%%%*#%@@%@@%%%%%%##%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#%@@@@@@@@@@@@@@@@@@@@@@@@@@
+%@%%@@@@@@#@@%%%%#%%  ..  +#####%##%%%%%#%%%*#%*#%@@@@@@@@@@@@@@@@@%%%@@@@@@@@@@%#*%@@@@@@@@@@@@@@@@@@@@@@@@@@
+%%@@@@@@@#%@%@%%%#@*       .*#*#%##%@#%*%%#%**##*#%#%%@%@@@%@@@@@@@%%%@@@@@@@@@@#**#@@@@@@@@@@@@@@@@@@@@@@@@@@
+%%@@@@@@%%@#%@####%+        :#%##%%#%#@##%%*#%=####%#%%%@%@%@%%@%@%%@%@@@@@@@@%#*#*#@@@@@@@@@@@@@@@@@@@@@@@@@@
+%%@@@@@@%%##@%####%+         .+**@#%%%###%#%##+####%*#%%%%%*%%#@#%%@%@@%@@@@@%#****#@@@@@@@@@@@@@@@@@@@@@@@@@@
+%%%%%%%%@#*%@*#####*          ..*##%#%#%*##%##*####*%#@%%@%#@%%##%%%%%%%%%%%%#*****#@%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%#*#%%*###*##            :+#####%%###%##%##%#%%%%%%#%%%%%%%%%%%%%%%%#*******#%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%***#%******#.         .   +###*###########%%%%%%%%#%%%#%%%%#%%%#%%##*******%%%%%%%%%%%%%%%%%%%%%%%%%%%
+#%%%%%%#+***%#*****#=              -*####*##**############%#%%########%##**********%%%%%%%%%%%%%%%%%%%%%%%%%%%
+######%++***##+*****#               -+##*#*############################***********############################
+#######+++**##+**+*+*+               .-=*#**#*#*#####**#############*****+*******#############################
+*****#*=+++**#+++++++#:                 .++************#****##*#***++**+++++++***#****************************
+*******=++***+++++++++*.                . .-==+*****************++*++++++++++++*******************************
+******+==+**+=+===+++=++                .    . :::==++++++++=+++++++===++++++++*******************************
+++++++=-=+++++=========++                          ::--=====================++++++++++++++++++++++++++++++++++
+++++++--=+++============++                      ..  .--======================+++++++++++++++++++++++++++++++++
+======--=======----------==.                      ..:::---------------=--=====================================
+======:-==--===-----------==:                       ..:--------------------===================================
+------:---:-----::::::::::--=-                      ..::::::::------------------------------------------------
+-----:::-:::---:::::::::::::---.                   ..::::::::::::::::::::::-----------------------------------
+::::::.::::::::::::.:::::::::::::                   ..::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:::::.......:::..............:..::.                  ........................:::::::::::::::::::::::::::::::::
+....................................                   .......................................................</pre>
+    </section>
 
-    <!-- Left: identity -->
-    <div class="panel panel-left">
-      <div class="left-content">
-        <div class="identity">
-          <h1 class="name">Daniel Lanner</h1>
-          <p class="bio">
-            Engineering Manager at <a href="https://www.perforce.com/" target="_blank">Perforce</a>.
-            Previously at <a href="https://www.nepgroup.com/" target="_blank">NEP Group</a>,
-            <a href="https://www.ubisoft.com/en-us/" target="_blank">Ubisoft</a>,
-            <a href="https://www.maxon.net/en/" target="_blank">Maxon</a> and
-            <a href="https://www.pixomondo.com/" target="_blank">Pixomondo</a>.
-          </p>
-        </div>
-        <div class="contact">
-          <div class="copy-wrap" id="email-btn">
-            <span class="email">hello@daniellanner.io</span>
-            <span class="copy-hint">Copy to clipboard</span>
-          </div>
-          <div class="socials">
-            <a href="https://www.linkedin.com/in/daniellanner/" target="_blank" aria-label="LinkedIn">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-              </svg>
-            </a>
-            <a href="https://github.com/daniellanner" target="_blank" aria-label="GitHub">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Top-right: book -->
-    <div class="panel panel-rt" role="link" tabindex="0" aria-label="Engineering Collaboration book — opens engineering-collaboration.xyz">
-      <div class="card-label">Author</div>
-      <h2 class="card-title">Engineering<br>Collaboration</h2>
-      <p class="card-desc">
-        A practical book on building autonomous, flexible, and collaborative teams to solve the apparent paradox of providing stable software while continuously responding to market demands.
-      </p>
-      <a class="card-link" href="https://www.engineering-collaboration.xyz/" target="_blank">engineering-collaboration.xyz &rarr;</a>
-    </div>
-
-    <!-- Bottom-right: Snowtrack -->
-    <div class="panel panel-rb" role="link" tabindex="0" aria-label="Snowtrack, now P4 One — opens snowtrack.io">
-      <div class="card-label">Co-Founder</div>
-      <h2 class="card-title">Snowtrack <span class="card-title-sub">(now P4 One)</span></h2>
-      <p class="card-desc">
-        Snowtrack is the most intuitive version control system for designers, artists, and creative teams.
-        It was acquired by Perforce in 2024 and rebranded as P4 One.
-      </p>
-      <a class="card-link" href="https://snowtrack.io/" target="_blank">snowtrack.io &rarr;</a>
-    </div>
-
-  </div>
+    <footer class="foot">
+      <p>I&rsquo;m Daniel Lanner, a founder, engineer, and consultant in the Media &amp; Entertainment sector. Engineering Manager at <a href="https://www.perforce.com/" target="_blank" rel="noopener">Perforce</a>, previously at <a href="https://www.nepgroup.com/" target="_blank" rel="noopener">NEP Group</a>, <a href="https://www.ubisoft.com/en-us/" target="_blank" rel="noopener">Ubisoft</a>, <a href="https://www.maxon.net/en/" target="_blank" rel="noopener">Maxon</a> and <a href="https://www.pixomondo.com/" target="_blank" rel="noopener">Pixomondo</a>.</p>
+      <p>Co-founder of <a href="https://snowtrack.io/" target="_blank" rel="noopener">Snowtrack</a>, the most intuitive version control system for designers, artists, and creative teams, acquired by <em>Perforce</em> in 2024 and rebranded as <em>P4 One</em>.</p>
+      <p>Author of <a href="https://www.engineering-collaboration.xyz/" target="_blank" rel="noopener">Engineering Collaboration</a>, a practical book on building autonomous, flexible, and collaborative teams to solve the apparent paradox of providing stable software while continuously responding to market demands.</p>
+      <nav class="links" aria-label="Elsewhere">
+        <button class="copy-wrap" id="email-btn" type="button">
+          <span class="email">hello@daniellanner.io</span>
+          <span class="copy-hint" aria-hidden="true">Copy to clipboard</span>
+        </button>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="https://www.linkedin.com/in/daniellanner/" target="_blank" rel="noopener">LinkedIn</a>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="https://github.com/daniellanner" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="sr-only" id="copy-status" role="status" aria-live="polite"></p>
+    </footer>
+  </main>
 
   <script>
-    // ── WebGL dot field ───────────────────────────────────────────────────────
-
-    const canvas = document.getElementById('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-
-    if (!gl) {
-      canvas.style.display = 'none';
-    } else {
-
-    const vsSource = `
-      attribute vec2 a_pos;
-      void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-    `;
-
-    const fsSource = `
-      precision highp float;
-
-      uniform vec2  u_res;
-      uniform float u_time;
-
-      const float SPACING   = 6.0;
-      const float NOISE_XY  = 0.02;
-      const float R_MIN     = 0.5;
-      const float R_MAX     = 1.0;
-      const float SPEED     = 0.75;
-      const vec3  DOT_COLOR = vec3(212.0, 149.0, 106.0) / 255.0;
-
-      vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
-      vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-      vec3 nfade(vec3 t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
-
-      float cnoise(vec3 P) {
-        vec3 Pi0 = floor(P), Pi1 = Pi0 + 1.0;
-        Pi0 = mod(Pi0, 289.0); Pi1 = mod(Pi1, 289.0);
-        vec3 Pf0 = fract(P), Pf1 = Pf0 - 1.0;
-        vec4 ix  = vec4(Pi0.x, Pi1.x, Pi0.x, Pi1.x);
-        vec4 iy  = vec4(Pi0.yy, Pi1.yy);
-        vec4 ixy  = permute(permute(ix) + iy);
-        vec4 ixy0 = permute(ixy + Pi0.zzzz);
-        vec4 ixy1 = permute(ixy + Pi1.zzzz);
-        vec4 gx0 = ixy0 / 7.0;
-        vec4 gy0 = fract(floor(gx0) / 7.0) - 0.5; gx0 = fract(gx0);
-        vec4 gz0 = 0.5 - abs(gx0) - abs(gy0);
-        vec4 sz0 = step(gz0, vec4(0.0));
-        gx0 -= sz0 * (step(0.0, gx0) - 0.5); gy0 -= sz0 * (step(0.0, gy0) - 0.5);
-        vec4 gx1 = ixy1 / 7.0;
-        vec4 gy1 = fract(floor(gx1) / 7.0) - 0.5; gx1 = fract(gx1);
-        vec4 gz1 = 0.5 - abs(gx1) - abs(gy1);
-        vec4 sz1 = step(gz1, vec4(0.0));
-        gx1 -= sz1 * (step(0.0, gx1) - 0.5); gy1 -= sz1 * (step(0.0, gy1) - 0.5);
-        vec3 g000 = vec3(gx0.x,gy0.x,gz0.x), g100 = vec3(gx0.y,gy0.y,gz0.y);
-        vec3 g010 = vec3(gx0.z,gy0.z,gz0.z), g110 = vec3(gx0.w,gy0.w,gz0.w);
-        vec3 g001 = vec3(gx1.x,gy1.x,gz1.x), g101 = vec3(gx1.y,gy1.y,gz1.y);
-        vec3 g011 = vec3(gx1.z,gy1.z,gz1.z), g111 = vec3(gx1.w,gy1.w,gz1.w);
-        vec4 norm0 = taylorInvSqrt(vec4(dot(g000,g000),dot(g010,g010),dot(g100,g100),dot(g110,g110)));
-        g000*=norm0.x; g010*=norm0.y; g100*=norm0.z; g110*=norm0.w;
-        vec4 norm1 = taylorInvSqrt(vec4(dot(g001,g001),dot(g011,g011),dot(g101,g101),dot(g111,g111)));
-        g001*=norm1.x; g011*=norm1.y; g101*=norm1.z; g111*=norm1.w;
-        vec3 f = nfade(Pf0);
-        float n000=dot(g000,Pf0),            n100=dot(g100,vec3(Pf1.x,Pf0.yz));
-        float n010=dot(g010,vec3(Pf0.x,Pf1.y,Pf0.z)), n110=dot(g110,vec3(Pf1.xy,Pf0.z));
-        float n001=dot(g001,vec3(Pf0.xy,Pf1.z)), n101=dot(g101,vec3(Pf1.x,Pf0.y,Pf1.z));
-        float n011=dot(g011,vec3(Pf0.x,Pf1.yz)), n111=dot(g111,Pf1);
-        vec4 nz  = mix(vec4(n000,n100,n010,n110), vec4(n001,n101,n011,n111), f.z);
-        vec2 nyz = mix(nz.xy, nz.zw, f.y);
-        return 2.2 * mix(nyz.x, nyz.y, f.x);
-      }
-
-      void main() {
-        vec2 fc   = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-        vec2 cell = floor(fc / SPACING);
-
-        float tBase = u_time * 3e-4 * SPEED;
-
-        /* each right card gets a different phase so they animate independently */
-        float tOffset = 0.0;
-        if (fc.x > u_res.x * 0.5) {
-          tOffset = fc.y < u_res.y * 0.5 ? 30.0 : 60.0;
-        }
-        float t = tBase + tOffset;
-
-        vec3 col = vec3(7.0, 7.0, 14.0) / 255.0;
-
-        for (int dy = -1; dy <= 1; dy++) {
-          for (int dx = -1; dx <= 1; dx++) {
-            vec2  c      = cell + vec2(float(dx), float(dy));
-            vec2  center = c * SPACING;
-            float n      = clamp((cnoise(vec3(c * NOISE_XY, t)) + 1.0) * 0.5, 0.0, 1.0);
-
-            if (n >= 0.01) {
-              float r    = R_MIN + n * (R_MAX - R_MIN);
-              float dist = length(fc - center);
-
-              if (dist < r) {
-                float innerR = r * 0.75;
-                float soft   = clamp((dist - innerR) / (r - innerR), 0.0, 1.0);
-                col = mix(col, DOT_COLOR, 1.0 - soft * soft);
-              }
-            }
-          }
-        }
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    function createShader(type, src) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      return s;
-    }
-
-    const prog = gl.createProgram();
-    gl.attachShader(prog, createShader(gl.VERTEX_SHADER,   vsSource));
-    gl.attachShader(prog, createShader(gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    gl.useProgram(prog);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-      -1,-1,  1,-1,  -1, 1,
-       1,-1,  1, 1,  -1, 1,
-    ]), gl.STATIC_DRAW);
-
-    const aPos = gl.getAttribLocation(prog, 'a_pos');
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes  = gl.getUniformLocation(prog, 'u_res');
-    const uTime = gl.getUniformLocation(prog, 'u_time');
-
-    function resize() {
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-    }
-
-    let rafId;
-
-    function draw(ts) {
-      gl.uniform1f(uTime, ts);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      rafId = requestAnimationFrame(draw);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        cancelAnimationFrame(rafId);
-      } else {
-        rafId = requestAnimationFrame(draw);
-      }
-    });
-
-    window.addEventListener('resize', resize);
-    resize();
-    rafId = requestAnimationFrame(draw);
-    } // end WebGL else
-
-    // ── Panel links ───────────────────────────────────────────────────────────
-
-    function bindPanel(selector, url) {
-      const el = document.querySelector(selector);
-      el.addEventListener('click', () => window.open(url, '_blank'));
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          window.open(url, '_blank');
-        }
-      });
-    }
-
-    bindPanel('.panel-rt', 'https://www.engineering-collaboration.xyz/');
-    bindPanel('.panel-rb', 'https://snowtrack.io/');
-
     // ── Email copy ────────────────────────────────────────────────────────────
 
+    const ADDRESS = 'hello@daniellanner.io';
+    const status = document.getElementById('copy-status');
     let copyTimer;
 
-    document.getElementById('email-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
+    function legacyCopy(text) {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      field.remove();
+      return ok;
+    }
+
+    document.getElementById('email-btn').addEventListener('click', async (e) => {
       const wrap = e.currentTarget;
       const hint = wrap.querySelector('.copy-hint');
-      navigator.clipboard.writeText('hello@daniellanner.io').then(() => {
-        hint.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:3px"><polyline points="20 6 9 17 4 12"/></svg>Copied to clipboard';
-        wrap.classList.add('copied');
-        clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
-          hint.innerHTML = 'Copy to clipboard';
-          wrap.classList.remove('copied');
-        }, 2000);
-      });
+      try {
+        await navigator.clipboard.writeText(ADDRESS);
+      } catch {
+        if (!legacyCopy(ADDRESS)) return;
+      }
+      hint.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:3px"><polyline points="20 6 9 17 4 12"/></svg>Copied to clipboard';
+      wrap.classList.add('copied');
+      status.textContent = 'Email address copied to clipboard';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        hint.innerHTML = 'Copy to clipboard';
+        wrap.classList.remove('copied');
+        status.textContent = '';
+      }, 2000);
     });
   </script>
 </body>
